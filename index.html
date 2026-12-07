@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UniSpace - Reserva de Espacios Universitarios</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- Barra de navegación superior (Misma estructura EnigmaGo) -->
+  <header class="navbar">
+    <div class="nav-container">
+      <a href="#" class="brand" onclick="navegar('vista-inicio')">
+        <span class="brand-icon" aria-hidden="true">U</span>
+        <span class="brand-name">Uni<span class="brand-accent">Space</span></span>
+      </a>
+
+      <nav class="nav-links" aria-label="Navegación principal">
+        <button class="nav-btn active" data-target="vista-inicio" onclick="navegar('vista-inicio')">Inicio</button>
+        <button class="nav-btn" data-target="vista-buscar" onclick="navegar('vista-buscar')">Explorar espacios</button>
+        <button class="nav-btn" data-target="vista-confirmacion" onclick="navegar('vista-confirmacion')">Mi reserva</button>
+      </nav>
+
+      <div class="nav-user">
+        <span class="user-role">Estudiante</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-container">
+
+    <!-- ==========================================
+         VISTA 1: INICIO / DASHBOARD
+         ========================================== -->
+    <section id="vista-inicio" class="view active">
+      <div class="page-header">
+        <span class="eyebrow">CAMPUS UNIVERSITARIO</span>
+        <h1>Gestiona tus espacios</h1>
+        <p class="subtitle">Reserva aulas, laboratorios y salas de estudio de forma rápida y sin cruces de horario.</p>
+      </div>
+
+      <!-- Tarjeta destacada (Estilo "Experiencia recomendada" de tu mockup) -->
+      <div class="section-block">
+        <div class="section-meta">
+          <div>
+            <h2>Espacio recomendado hoy</h2>
+            <p class="meta-date" id="fecha-actual">Disponibilidad inmediata en Pabellón B</p>
+          </div>
+          <span class="meta-tag">1 opción destacada</span>
+        </div>
+
+        <article class="card featured-card">
+          <div class="card-badge-row">
+            <span class="badge badge-green">● Disponible ahora</span>
+            <span class="meta-info">Pabellón B • Piso 2</span>
+          </div>
+          <span class="eyebrow">LABORATORIO DE CÓMPUTO</span>
+          <h3>Laboratorio de Innovación 204</h3>
+          <p class="card-desc">Equipado con 25 estaciones de trabajo, proyector 4K y pizarra acrílica. Ideal para trabajos grupales.</p>
+          
+          <div class="card-footer-info">
+            <div>
+              <span class="label-mini">PRÓXIMO BLOQUE</span>
+              <p class="time-text">14:00 – 16:00 hrs</p>
+            </div>
+            <span class="status-available">+ Cupo libre</span>
+          </div>
+
+          <button class="btn-primary" onclick="seleccionarEspacio('Laboratorio de Innovación 204', 'Laboratorio', 'Pabellón B - Piso 2', '25 personas')">
+            Reservar este espacio →
+          </button>
+        </article>
+      </div>
+
+      <!-- Accesos rápidos / Resumen -->
+      <div class="grid-2">
+        <article class="card">
+          <span class="eyebrow">BÚSQUEDA RÁPIDA</span>
+          <h3>Explorar por tipo de sala</h3>
+          <p class="card-desc">Filtra entre aulas teóricas, laboratorios especializados o cubículos silenciosos.</p>
+          <button class="btn-secondary" onclick="navegar('vista-buscar')">Ver catálogo completo</button>
+        </article>
+
+        <article class="card">
+          <span class="eyebrow">ESTADO ACTUAL</span>
+          <h3 id="resumen-reserva-titulo">Sin reservas activas</h3>
+          <p class="card-desc" id="resumen-reserva-desc">Aún no has confirmado ningún espacio para el día de hoy.</p>
+          <button class="btn-secondary" onclick="navegar('vista-confirmacion')">Ver detalle de reserva</button>
+        </article>
+      </div>
+    </section>
+
+
+    <!-- ==========================================
+         VISTA 2: BÚSQUEDA Y RESERVA DE ESPACIOS
+         ========================================== -->
+    <section id="vista-buscar" class="view">
+      <div class="page-header">
+        <span class="eyebrow">CATÁLOGO DE ESPACIOS</span>
+        <h1>Elige tu espacio</h1>
+        <p class="subtitle">Filtra por categoría y selecciona el horario que mejor se adapte a tu clase o grupo.</p>
+      </div>
+
+      <!-- Barra de filtros accesible -->
+      <div class="filter-bar" role="region" aria-label="Filtros de búsqueda">
+        <div class="filter-group">
+          <label for="filtro-tipo">Tipo de espacio</label>
+          <select id="filtro-tipo" onchange="filtrarEspacios()">
+            <option value="todos">Todos los espacios</option>
+            <option value="Aula">Aulas</option>
+            <option value="Laboratorio">Laboratorios</option>
+            <option value="Sala">Salas de estudio</option>
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <label for="filtro-busqueda">Buscar por nombre</label>
+          <input type="text" id="filtro-busqueda" placeholder="Ej. Sala 101, Cómputo..." oninput="filtrarEspacios()">
+        </div>
+      </div>
+
+      <!-- Contenedor de tarjetas generado dinámicamente -->
+      <div id="lista-espacios" class="cards-grid"></div>
+    </section>
+
+
+    <!-- ==========================================
+         VISTA 3: DETALLE Y CONFIRMACIÓN DE RESERVA
+         ========================================== -->
+    <section id="vista-confirmacion" class="view">
+      <div class="page-header">
+        <span class="eyebrow">PROCESO DE RESERVA</span>
+        <h1>Detalle y Confirmación</h1>
+        <p class="subtitle">Verifica los datos del espacio seleccionado y completa tu registro.</p>
+      </div>
+
+      <div class="grid-2">
+        <!-- Resumen del espacio seleccionado -->
+        <article class="card">
+          <div class="card-badge-row">
+            <span class="badge badge-green" id="det-categoria">LABORATORIO</span>
+            <span class="status-available">● Apto para reserva</span>
+          </div>
+          <h3 id="det-nombre">Laboratorio de Innovación 204</h3>
+          <p class="card-desc" id="det-ubicacion">Pabellón B - Piso 2 • Capacidad: 25 personas</p>
+
+          <hr class="divider">
+
+          <form id="form-reserva" onsubmit="confirmarReserva(event)">
+            <div class="form-group">
+              <label for="input-fecha">Fecha de reserva</label>
+              <input type="date" id="input-fecha" required>
+            </div>
+
+            <div class="form-group">
+              <label for="input-horario">Bloque horario</label>
+              <select id="input-horario" required>
+                <option value="08:00 - 10:00">08:00 – 10:00 hrs</option>
+                <option value="10:00 - 12:00">10:00 – 12:00 hrs</option>
+                <option value="14:00 - 16:00" selected>14:00 – 16:00 hrs</option>
+                <option value="16:00 - 18:00">16:00 – 18:00 hrs</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="input-motivo">Motivo o curso</label>
+              <input type="text" id="input-motivo" placeholder="Ej. Proyecto Diseño UX/UI" required>
+            </div>
+
+            <button type="submit" class="btn-primary">Confirmar reserva →</button>
+          </form>
+        </article>
+
+        <!-- Ticket de confirmación (Feedback visual inmediato) -->
+        <article class="card ticket-card" id="ticket-confirmacion" aria-live="polite">
+          <span class="eyebrow">COMPROBANTE DIGITAL</span>
+          <h3>Estado de tu solicitud</h3>
+          <p class="card-desc" id="ticket-mensaje">Completa el formulario de la izquierda para generar tu pase de ingreso.</p>
+          
+          <div id="ticket-datos" class="ticket-box hidden">
+            <p><strong>Código:</strong> <span id="tk-codigo">#UNI-8492</span></p>
+            <p><strong>Espacio:</strong> <span id="tk-espacio">-</span></p>
+            <p><strong>Fecha:</strong> <span id="tk-fecha">-</span></p>
+            <p><strong>Horario:</strong> <span id="tk-horario">-</span></p>
+            <p><strong>Motivo:</strong> <span id="tk-motivo">-</span></p>
+            <span class="badge badge-green" style="margin-top: 12px; display: inline-block;">✓ Reserva Confirmada</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
